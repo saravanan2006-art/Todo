@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Profile</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+</head>
+
+<body class="container mt-5">
+
+<h3>Profile</h3>
+
+<input id="name" class="form-control mb-2" placeholder="Name">
+<input id="photo" class="form-control mb-2" placeholder="Image URL">
+
+<img id="preview" width="100" class="mb-2">
+
+<button class="btn btn-primary" onclick="save()">Save</button>
+
+<script type="module">
+
+import { auth, db } from "./firebase.js";
+import { doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+document.getElementById("photo").addEventListener("input", e => {
+  document.getElementById("preview").src = e.target.value;
+});
+
+window.save = async () => {
+  const user = auth.currentUser;
+
+  const name = document.getElementById("name").value;
+  const photo = document.getElementById("photo").value;
+
+  await setDoc(doc(db, "users", user.uid), {
+    name,
+    photo
+  });
+
+  alert("Saved!");
+};
+
+async function load() {
+  const user = auth.currentUser;
+
+  const snap = await getDoc(doc(db, "users", user.uid));
+
+  if (snap.exists()) {
+    const d = snap.data();
+    name.value = d.name || "";
+    photo.value = d.photo || "";
+    preview.src = d.photo || "";
+  }
+}
+
+setTimeout(load, 1000);
+
+</script>
+</body>
+</html>
